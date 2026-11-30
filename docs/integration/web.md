@@ -124,25 +124,6 @@ We need to create the custom tile grid used by the LV95 vector tiles defined [he
 	const tileGrid = new ol.tilegrid.TileGrid({
 		origin: [2420000, 1350000],
 		resolutions: vtResolutions,
-		sizes: [
-			[1, 1],
-			[1, 1],
-			[1, 1],
-			[1, 1],
-			[1, 1],
-			[1, 1],
-			[2, 2],
-			[4, 3],
-			[8, 6],
-			[16, 12],
-			[32, 24],
-			[63, 48],
-			[126, 96],
-			[252, 191],
-			[503, 381],
-			[1006, 762],
-			[2012, 1524]
-		],
 		tileSize: 512,
 	});
 	...
@@ -170,31 +151,29 @@ Then, we initiate a map instance with a view in the LV95 coordinate system and w
 </script>
 ```
 
-Finally, we need to create a new vector tile layer in OpenLayers with the LV95 coordinate system and the tile grid described above, apply a `style.json` (see [styles](../index.md#styles)) to it using the ol-mapbox-style function `olms.applyStyle` and add it to the map instance. This way, it's possible to create a vector tile layer in a custom coordinate system and a custom tile grid. 
+Finally, we use the same ol-mapbox-style `olms.apply` function to create OpenLayers layers from a maplibre `style.json` file. We just need to override each layer source with a custom source implementing the LV95 coordinate system and the right tile grid.
 
 
 ```html
 <script>
 	...
-	const layer = new ol.layer.VectorTile({
-		declutter: true,
-		source: new ol.source.VectorTile({
-			projection: epsg2056,
-			format: new ol.format.MVT(),
-			tileGrid: tileGrid,
-			tileSize: 512,
-			url: "https://vt.asit-asso.ch/tiles/asit.cadastral/v1.0/2056/{z}/{x}/{y}.mvt"
-		}),
+	const vtSource = new ol.source.VectorTile({
+		projection: epsg2056,
+		format: new ol.format.MVT(),
+		tileGrid: tileGrid,
+		tileSize: 512,
+		url: "https://vt.asit-asso.ch/tiles/asit.cadastral/v1.0/2056/{z}/{x}/{y}.mvt"
 	});
 
-	olms.applyStyle(
-		layer, 
-		"https://vt.asit-asso.ch/styles/2056/asit.cadastral/style.json", 
-		"asit.cadastral", 
+	olms.apply(
+		map,
+		"https://vt.asit-asso.ch/styles/2056/asit.cadastral/style.json",
 		{ resolutions: vtResolutions }
-	);
-
-	map.addLayer(layer);
+	).then(() => {
+		map.getLayers().forEach((layer) => {
+			layer.setSource(vtSource);
+		});
+	});
 </script>
 ```
 
@@ -203,4 +182,61 @@ Finally, we need to create a new vector tile layer in OpenLayers with the LV95 c
 	In the example above, the tile grid, the projection, the tiles URL and the source name `asit.cadastral` are hardcoded. But these information are available either in the `style.json` or in the `tiles.json` file and can be read by your client to have a style and tileset agnostic solution.
 
 #### Adding raster source with different tile grid
-Work in progress...
+
+Some of the [style](../index.md#styles) have additional raster layer coming from third-party source with a different tile grid. The `asit.color` style has for example a raster layer coming from swisstopo to integrate an hillshade in between the vector features. The layer has the id `Hillshade`.
+
+We need first to set a a new XYZ source (raster) for this layer with its proper tile grid.
+
+```html
+<script>
+	...
+	const vtResolutions = [65536, 32768, 16384, 8192, 4096, 2048, 1024, 512, 256, 128, 64, 32, 16, 8, 4, 2, 1];
+
+	const tileGrid = new ol.tilegrid.TileGrid({
+		origin: [2420000, 1350000],
+		resolutions: vtResolutions,
+		tileSize: 512,
+	});
+
+	const vtSource = new ol.source.VectorTile({
+		projection: epsg2056,
+		format: new ol.format.MVT(),
+		tileGrid: tileGrid,
+		tileSize: 512,
+		url: "https://vt.asit-asso.ch/tiles/asit.base/v1.0/2056/{z}/{x}/{y}.mvt"
+	});
+
+	const hillshadeSource = new ol.source.XYZ({
+		projection: epsg2056,
+		tileGrid: new ol.tilegrid.TileGrid({
+			origin: [2420000, 1350000],
+			resolutions: [4000, 3750, 3500, 3250, 3000, 2750, 2500, 2250, 2000, 1750, 1500, 1250, 1000, 750, 650, 500, 250, 100, 50, 20, 10, 5, 2.5, 2, 1.5, 1, 0.5],
+			tileSize: 256,
+		}),
+		url: "https://wmts.geo.admin.ch/1.0.0/ch.swisstopo.swissalti3d-reliefschattierung/default/current/2056/{z}/{x}/{y}.png",
+		crossOrigin: 'anonymous'
+	});
+</script>
+```
+
+And then use the same `olms.apply` function while overriding each layer source. Except this time, we have 2 different source, one for all vector layers and another one for the raster layer having the id `Hillshade`.
+
+```html
+<script>
+	...
+	olms.apply(
+		map,
+		"https://vt.asit-asso.ch/styles/2056/asit.color/style.json",
+		{ projection: 'EPSG:2056', resolutions: vtResolutions }
+	).then(() => {
+		map.getLayers().forEach((layer) => {
+			const styleLayers = layer.get('mapbox-layers') || [];
+			if (styleLayers.includes('Hillshade')) {
+				layer.setSource(hillshadeSource);
+			} else if (layer instanceof ol.layer.VectorTile) {
+				layer.setSource(vtSource);
+			}
+		});
+	});
+</script>
+```

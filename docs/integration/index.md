@@ -1,6 +1,6 @@
 # Integration
 
-The vector tiles ecosystem mainly supports the Web Mercator coordinate system. Thus, it pretty straightforward to integrate our basemap in EPSG:3857 in all desktop- or web-based client. It's trickier to integrate our basemap in the swiss LV95 coordinate system (EPSG:2056) and a few client can do it :
+The vector tiles ecosystem mainly supports the Web Mercator coordinate system. Thus, it pretty straightforward to integrate our basemap in EPSG:3857 in all desktop- or web-based client. It's trickier to integrate our basemap in the swiss LV95 coordinate system (EPSG:2056) and few clients can do it :
 
 
 | Client | EPSG:3857 | EPSG:2056 |
@@ -14,7 +14,7 @@ The vector tiles ecosystem mainly supports the Web Mercator coordinate system. T
 
 In the LV95 basemap, the data are reprojected in LV95 before they are encoded as vector tiles and a custom tile grid is used to generate the tiles. 
 
-Here are the main parameters of this tile grid. It's also available as an [OGC Two Dimensional Tile Matrix Set](../assets/LV95tilingSchemeASIT.json).
+Here are the main parameters of this tile grid. It's also available as an [OGC Two Dimensional Tile Matrix Set json file](../assets/LV95tilingSchemeASIT.json).
 
 | Parameter | Value |
 |---|---|

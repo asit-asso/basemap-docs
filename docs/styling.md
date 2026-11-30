@@ -11,7 +11,7 @@ You can then :
 * Add your own raster or vector data source and mix it with our tileset
 * and much more, actually everything that the [MapLibre Style Specification](https://maplibre.org/maplibre-style-spec/) and our [data schema](./schema.md) support
 
-To have a glimpse of what's possible, copy your favorite `style.json` (see [styles](./index.md#styles)) file locally and load it into the [maputnik](https://maputnik.github.io/) application. Only works with Web Mercator tileset !
+To have a glimpse of what's possible, copy your favorite `style.json` (see [styles](./index.md#styles)) file locally and load it into the [maputnik](https://maputnik.github.io/) application. <small>Only works with Web Mercator tileset !</small>
 
 Once you are happy with your own `style.json` file, either keep it locally for your desktop app or upload it on your own server for your web application. You can also tweak the style at runtime with the [MapLibre GL JS](https://maplibre.org/maplibre-gl-js/docs/) or [OpenLayers](https://openlayers.org/) libraries.
 
