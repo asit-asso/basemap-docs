@@ -40,7 +40,6 @@ We give here more detailed information about tilesets data schema.
 | `parcel` | Polygon | Parcels | official surveying data | 16 | 17 | no attribute |
 | `public_land` | Polygon | Public land | official surveying data | 16 | 17 | no attribute |
 | `boundary` | Polygon | Administrative boundaries | swisstopo ``swissBOUNDARIES3D`` product | 0 | 17 | **`class`**: country, canton<br><small>from z8 only</small><br> municipality |
-| `boundary_point` | Point | Boundary points | official surveying data | 17 | 17 | **`class`**: marker, pin, cross_mark, stake |
 | `planimetric_fixed_point_3` | Point | Planimetric fixed points (category 3) | official surveying data | 17 | 17 | **`class`**: marker, pin, cross_mark, stake |
 | `planimetric_fixed_point_2` | Point | Planimetric fixed points (category 2) | official surveying data | 17 | 17 | **`class`**: accessible, inaccessible |
 | `planimetric_fixed_point_1` | Point | Planimetric fixed points (category 1) | official surveying data | 17 | 17 | **`class`**: accessible, inaccessible |
