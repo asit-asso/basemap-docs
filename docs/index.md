@@ -11,6 +11,12 @@ The ASIT Vector Tiles Basemap Service delivers map tiles and styles through a RE
  
 	```
 
+!!! Danger "Service restrictions"
+
+	**ASIT Basemap Service is restricted to ASIT members !** [Interested in becoming a member ?](https://asit-asso.ch/association/adhesion)
+
+	The following attribution must always be visible on or next to the map : "géodonnées © Etat de Vaud, © Etat de Fribourg, © Etat du Valais, © Etat de Genève, © Etat de Berne & © swisstopo"
+
 ## Styles
 
 5 different styles are provided in both coordinate reference systems and available under the following endpoint:
